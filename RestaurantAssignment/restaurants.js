@@ -61,6 +61,8 @@ const dailyMenuButton = document.querySelector("#daily-menu-btn");
 const weeklyMenuButton = document.querySelector("#weekly-menu-btn");
 
 let selectedRestaurant = null;
+const searchInput = document.querySelector("#restaurant-search");
+const cityFilter = document.querySelector("#city-filter");
 
 //close button
 modalButton.addEventListener("click", () => {
@@ -149,11 +151,23 @@ dailyMenuButton.addEventListener("click", showDailyMenu);
 weeklyMenuButton.addEventListener("click", showWeeklyMenu);
 
 // get the table
-function createTable() {
+function createTable(restaurants = restaurantList) {
   const tableBody = document.querySelector("#restaurant-list");
   tableBody.innerHTML = "";
+
+  if (restaurants.length === 0) {
+    const emptyRow = document.createElement("tr");
+    const emptyCell = document.createElement("td");
+    emptyCell.colSpan = 3;
+    emptyCell.className = "no-results";
+    emptyCell.textContent = "Ravintoloita ei löytynyt.";
+    emptyRow.appendChild(emptyCell);
+    tableBody.appendChild(emptyRow);
+    return;
+  }
+
   // looping for every restaurant, making a row and two cells and attaching them
-  restaurantList.forEach((restaurant) => {
+  restaurants.forEach((restaurant) => {
     let newRow = document.createElement("tr");
     let nameCell = document.createElement("td");
     nameCell.textContent = `${restaurant.name}`;
@@ -201,13 +215,56 @@ function createTable() {
     };
 
     newRow.addEventListener("click", openRestaurant);
+    newRow.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        openRestaurant();
+      }
+    });
 
   });
 }
+//ravintoloiden filtteröinti
+function populateCityFilter() {
+  const cities = [...new Set(
+    restaurantList
+      .map((restaurant) => restaurant.city)
+      .filter(Boolean)
+  )].sort((a, b) => a.localeCompare(b, "fi"));
+
+  cityFilter.innerHTML = '<option value="">Kaikki kaupungit</option>';
+  cities.forEach((city) => {
+    const option = document.createElement("option");
+    option.value = city;
+    option.textContent = city;
+    cityFilter.appendChild(option);
+  });
+}
+
+function filterRestaurants() {
+  const searchTerm = searchInput.value.trim().toLocaleLowerCase("fi");
+  const selectedCity = cityFilter.value;
+
+  const filteredRestaurants = restaurantList.filter((restaurant) => {
+    const searchableText = [
+      restaurant.name,
+    ].join(" ").toLocaleLowerCase("fi");
+
+    const matchesSearch = !searchTerm || searchableText.includes(searchTerm);
+    const matchesCity = !selectedCity;
+    return matchesSearch && matchesCity;
+  });
+
+  createTable(filteredRestaurants);
+}
+
+searchInput.addEventListener("input", filterRestaurants);
+cityFilter.addEventListener("change", filterRestaurants);
 
 function initializeRestaurants() {
   console.log(`Number of restaurants loaded: `, restaurantList.length);
   restaurantList.sort((a, b) => a.name.localeCompare(b.name));
-  createTable();
+  populateCityFilter();
+  filterRestaurants();
 }
 getRestaurants();
