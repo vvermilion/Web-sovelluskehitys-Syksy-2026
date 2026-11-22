@@ -325,7 +325,7 @@ function createTable(restaurants = restaurantList) {
       });
       newRow.classList.add("highlight");
 
-      //add info to modal
+      //lisätään infoa tietoikkunaan
       selectedRestaurant = restaurant;
       modalName.textContent = `${restaurant.name}`;
       modalAddress.textContent = `Osoite: ${restaurant.address}`;
@@ -347,7 +347,7 @@ function createTable(restaurants = restaurantList) {
 
   });
 }
-// täytetään valikot niillä kaupungeilla ja firmoilla, joita oikeesti löytyy
+// täytetään valikot kaupungeilla ja firmoilla
 function populateFilters() {
   const cities = [...new Set(
     restaurantList

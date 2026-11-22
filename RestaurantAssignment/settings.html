@@ -19,6 +19,7 @@
     </main>
 
     <script>
+      // jos ei olla kirjauduttu, ei näytetä käyttäjätilin tietoja
       const username = localStorage.getItem("restaurantAppUsername");
       if (!username) {
         window.location.href = "login.html";
