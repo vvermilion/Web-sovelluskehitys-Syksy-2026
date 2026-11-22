@@ -2,6 +2,7 @@ const baseURL = "https://media2.edu.metropolia.fi/restaurant";
 
 const restaurantList = [];
 
+// haetaan kaikki ravintolat apista
 async function getRestaurants() {
   try {
     const response = await fetch(`${baseURL}/api/v1/restaurants`);
@@ -47,7 +48,7 @@ async function getWeeklyMenu(id) {
     return null;
   }
 }
-// modal window components
+// näillä täytetään ravintolan tietoikkuna
 const modalWindow = document.querySelector("#restaurant-modal");
 const modalName = document.querySelector("#name");
 const modalAddress = document.querySelector("#address");
@@ -96,6 +97,7 @@ function saveFavorite(restaurantId) {
   if (!username) return;
 
   try {
+    // pidetään valinta muistissa myös sivun vaihdon jälkeen
     if (restaurantId) {
       localStorage.setItem(getFavoriteStorageKey(username), restaurantId);
     } else {
@@ -115,7 +117,7 @@ function updateAccountMenu() {
   signinButton.textContent = loggedIn ? getCurrentUser() : "Kirjaudu sisään";
 }
 
-//close button
+// tällä saa tietoikkunan kiinni
 modalButton.addEventListener("click", () => {
   modalWindow.close();
 });
@@ -201,7 +203,7 @@ async function showWeeklyMenu() {
 dailyMenuButton.addEventListener("click", showDailyMenu);
 weeklyMenuButton.addEventListener("click", showWeeklyMenu);
 
-// get the table
+// tehdään ravintoloista taulukon rivit
 function createTable(restaurants = restaurantList) {
   const tableBody = document.querySelector("#restaurant-list");
   tableBody.innerHTML = "";
@@ -217,7 +219,7 @@ function createTable(restaurants = restaurantList) {
     return;
   }
 
-  // looping for every restaurant, making a row and two cells and attaching them
+  // käydään ravintolat läpi ja rakennetaan niille omat rivit
   restaurants.forEach((restaurant) => {
     let newRow = document.createElement("tr");
     let nameCell = document.createElement("td");
@@ -257,6 +259,7 @@ function createTable(restaurants = restaurantList) {
       const token = localStorage.getItem(tokenStorageKey);
       if (!getCurrentUser() || !token) return;
       const newFavoriteId = isFavorite ? null : restaurant._id;
+      // samaa tähteä painamalla valinta poistuu, muuten vaihdetaan ravintola
       const update = newFavoriteId
         ? { favouriteRestaurant: newFavoriteId }
         : {};
@@ -344,7 +347,7 @@ function createTable(restaurants = restaurantList) {
 
   });
 }
-//ravintoloiden filtteröinti
+// täytetään valikot niillä kaupungeilla ja firmoilla, joita oikeesti löytyy
 function populateFilters() {
   const cities = [...new Set(
     restaurantList
@@ -387,7 +390,7 @@ function filterRestaurants() {
     const matchesCompany = !selectedCompany || restaurant.company === selectedCompany;
     return matchesSearch && matchesCity && matchesCompany;
   });
-//näytetään ravintolat käyttäjän sijainnin perusteella
+  // lempiravintola tulee ekana, muut läheisyysjärjestykseen
   filteredRestaurants.sort((a, b) => {
     const aIsFavorite = a._id === favoriteRestaurantId;
     const bIsFavorite = b._id === favoriteRestaurantId;
@@ -432,6 +435,7 @@ function requestUserLocation() {
     locationStatus.textContent = "Sijaintia ei tueta tässä selaimessa.";
     return;
   }
+  // kysytään lupa sijaintiin, jotta lähimmät ravintolat löytyy
   navigator.geolocation.getCurrentPosition(
     (position) => {
       userLocation = {
@@ -455,7 +459,6 @@ const signinButton = document.querySelector(".signin-btn");
 const signinDropdown = document.querySelector(".signin-dropdown");
 const createUserButton = document.querySelector("#create-user-btn");
 const loginButton = document.querySelector("#login-btn");
-const settingsButton = document.querySelector("#settings-btn");
 const logoutButton = document.querySelector("#logout-btn");
 
 favoriteRestaurantId = loadFavorite();
@@ -474,10 +477,6 @@ createUserButton.addEventListener("click", () => {
 
 loginButton.addEventListener("click", () => {
   window.location.href = "login.html";
-});
-
-settingsButton.addEventListener("click", () => {
-  window.location.href = "settings.html";
 });
 
 logoutButton.addEventListener("click", () => {
