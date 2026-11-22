@@ -27,8 +27,22 @@ header {
   background-color: var(--primary);
   color: #FFFFFF;
   padding: 1.5rem 2rem;
-  text-align: center;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+}
+
+header h1 {
+  margin: 0;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+header .signin-btn {
+  margin-left: auto;
 }
 
 .container {
@@ -239,7 +253,8 @@ header.navbar {
 /* sign in */
 .signin-btn {
   background-color: var(--accent);
-  color: white;
+  color: #EAEAEA;
+  background-color:#8FB339;
   border: none;
   padding: 0.5rem 1.1rem;
   border-radius: 6px;
@@ -247,6 +262,7 @@ header.navbar {
   font-size: 0.9rem;
   cursor: pointer;
   transition: background-color 0.2s ease, transform 0.1s ease;
+
 }
 
 .signin-btn:hover {

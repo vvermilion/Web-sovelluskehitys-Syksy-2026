@@ -305,15 +305,12 @@ function requestUserLocation() {
     locationStatus.textContent = "Sijaintia ei tueta tässä selaimessa.";
     return;
   }
-
-  locationStatus.textContent = "Haetaan sijaintiasi...";
   navigator.geolocation.getCurrentPosition(
     (position) => {
       userLocation = {
         latitude: position.coords.latitude,
         longitude: position.coords.longitude
       };
-      locationStatus.textContent = "Ravintolat järjestetty lähimmästä alkaen.";
       filterRestaurants();
     },
     () => {
