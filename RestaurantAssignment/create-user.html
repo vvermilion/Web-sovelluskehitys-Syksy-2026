@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="fi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Luo uusi käyttäjä</title>
+    <link rel="stylesheet" href="restaurants.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Luo uusi käyttäjä</h1>
+    </header>
+
+    <main class="container create-user-container">
+      <form id="create-user-form" class="create-user-form">
+        <label>
+          Käyttäjänimi
+          <input
+            id="username"
+            name="username"
+            type="text"
+            minlength="3"
+            required
+          />
+        </label>
+
+        <label>
+          Sähköposti
+          <input id="email" name="email" type="email" required />
+        </label>
+
+        <label>
+          Salasana
+          <input
+            id="password"
+            name="password"
+            type="password"
+            minlength="6"
+            required
+          />
+        </label>
+
+        <button type="submit">Luo käyttäjä</button>
+        <p
+          id="create-user-status"
+          class="create-user-status"
+          aria-live="polite"
+        ></p>
+        <a class="back-link" href="restaurants.html">Takaisin ravintoloihin</a>
+      </form>
+    </main>
+
+    <script>
+      //post username, password and email
+      const form = document.querySelector("#create-user-form");
+      const status = document.querySelector("#create-user-status");
+      const submitButton = form.querySelector('button[type="submit"]');
+      const baseURL = "https://media2.edu.metropolia.fi/restaurant";
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        submitButton.disabled = true;
+        status.textContent = "Luodaan käyttäjää...";
+
+        try {
+          const response = await fetch(`${baseURL}/api/v1/users`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              username: form.username.value,
+              password: form.password.value,
+              email: form.email.value,
+            }),
+          });
+
+          const data = await response.json().catch(() => null);
+          if (!response.ok) {
+            throw new Error(
+              data?.message || data?.error || `Virhe: ${response.status}`
+            );
+          }
+
+          //jos toimi
+          status.textContent = `Käyttäjä ${form.username.value} luotiin!`;
+          form.reset();
+        } catch (error) {
+          //jos ei toiminut
+          status.textContent =
+            error.message || "Käyttäjän luominen epäonnistui.";
+        } finally {
+          submitButton.disabled = false;
+        }
+      });
+    </script>
+  </body>
+</html>

@@ -45,6 +45,85 @@ header .signin-btn {
   margin-left: auto;
 }
 
+.account-menu {
+  position: relative;
+  margin-left: auto;
+}
+
+.signin-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 170px;
+  background: white;
+  border: 1px solid #b7ce63;
+  border-radius: 6px;
+  box-shadow: 0 4px 10px rgba(43, 51, 38, 0.2);
+  padding: 6px;
+  z-index: 10;
+}
+
+.signin-dropdown button {
+  display: block;
+  width: 100%;
+  border: none;
+  background: white;
+  color: var(--text-dark);
+  padding: 8px 10px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.signin-dropdown button:hover {
+  background: var(--accent-soft);
+}
+
+.create-user-container {
+  max-width: 420px;
+}
+
+.create-user-form {
+  display: grid;
+  gap: 12px;
+  background: white;
+  border: 1px solid #b7ce63;
+  border-radius: 8px;
+  padding: 20px;
+}
+
+.create-user-form label {
+  display: grid;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.create-user-form input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #b7ce63;
+  border-radius: 6px;
+}
+
+.create-user-form button,
+.back-link {
+  padding: 10px 14px;
+  border: none;
+  border-radius: 6px;
+  background: var(--accent);
+  color: white;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  text-align: center;
+}
+
+.create-user-status {
+  min-height: 20px;
+  margin: 0;
+  color: var(--text-dark);
+}
+
 .container {
   max-width: 900px;
   margin: 2rem auto;

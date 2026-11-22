@@ -324,6 +324,28 @@ searchInput.addEventListener("input", filterRestaurants);
 cityFilter.addEventListener("change", filterRestaurants);
 companyFilter.addEventListener("change", filterRestaurants);
 
+const signinButton = document.querySelector(".signin-btn");
+const signinDropdown = document.querySelector(".signin-dropdown");
+const createUserButton = document.querySelector("#create-user-btn");
+
+signinButton.addEventListener("click", (event) => {
+  event.stopPropagation();
+  const isOpen = !signinDropdown.hidden;
+  signinDropdown.hidden = isOpen;
+  signinButton.setAttribute("aria-expanded", String(!isOpen));
+});
+
+createUserButton.addEventListener("click", () => {
+  window.location.href = "create-user.html";
+});
+
+document.addEventListener("click", (event) => {
+  if (!event.target.closest(".account-menu")) {
+    signinDropdown.hidden = true;
+    signinButton.setAttribute("aria-expanded", "false");
+  }
+});
+
 function initializeRestaurants() {
   console.log(`Number of restaurants loaded: `, restaurantList.length);
   restaurantList.sort((a, b) => a.name.localeCompare(b.name));
