@@ -1,49 +1,51 @@
 <!DOCTYPE html>
 <html lang="fi">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Opiskelijaravintolat</title>
-  <link rel="stylesheet" href="restaurants.css">
-</head>
-<body>
-  <header class="navbar">
-  <div class="nav-container">
-    <h1 class="logo-title">Suomen opiskelijaravintolat</h1>
-    <button class="signin-btn">Kirjaudu sisään</button>
-  </div>
-  </header>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Opiskelijaravintolat</title>
+    <link rel="stylesheet" href="restaurants.css" />
+  </head>
+  <body>
+    <header class="navbar">
+      <div class="nav-container">
+        <h1 class="logo-title">Suomen opiskelijaravintolat</h1>
+        <button class="signin-btn">Kirjaudu sisään</button>
+      </div>
+    </header>
 
-  <main class="container">
-    <div class="controls">
-      <input type="text" placeholder="Hae ravintolaa..." disabled>
-      <select disabled>
-        <option>Kaikki kaupungit</option>
-      </select>
-    </div>
-    <table>
-      <thead>
-        <tr>
-          <th>Ravintola</th>
-          <th>Osoite</th>
-          <th>Suosikki</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td>Metropolia Karamalmi</td>
-          <td>Karaportti 2, Espoo</td>
-          <td><button class="fav-btn" title="Merkitse suosikiksi">☆</button></td>
-        </tr>
-        <tr>
-          <td>Metropolia Myyrmäki</td>
-          <td>Leiritie 1, Vantaa</td>
-          <td><button class="fav-btn" title="Merkitse suosikiksi">☆</button></td>
-        </tr>
-        <tr>
-          <td>Metropolia Myllypuro</td>
-          <td>Myllypurontie 1, Helsinki</td>
-          <td><button class="fav-btn" title="Merkitse suosikiksi">☆</button></td>
-        </tr>
-      </tbody>
-    </table>
+    <main class="container">
+      <div class="controls">
+        <input type="text" placeholder="Hae ravintolaa..." disabled />
+        <select disabled>
+          <option>Kaikki kaupungit</option>
+        </select>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Ravintola</th>
+            <th>Osoite</th>
+            <th>Suosikki</th>
+          </tr>
+        </thead>
+        <tbody id="restaurant-list"></tbody>
+      </table>
+
+      <dialog id="restaurant-modal">
+        <div class="modal-content">
+          <button id="closebtn" class="modal-close" type="button" aria-label="Sulje">&times;</button>
+          <h2 id="name"></h2>
+          <p id="address"></p>
+          <p id="postalcode"></p>
+          <p id="city"></p>
+          <p id="phonenum"></p>
+          <p id="company"></p>
+          <h3>Päivän menu</h3>
+          <div id="dailymenu"></div>
+        </div>
+      </dialog>
+    </main>
+    <script src="restaurants.js" defer></script>
+  </body>
+</html>

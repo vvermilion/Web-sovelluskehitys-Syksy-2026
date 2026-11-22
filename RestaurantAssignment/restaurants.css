@@ -85,6 +85,63 @@ tr:hover {
   background-color: #e5f0ce;
 }
 
+.restaurant-row,
+.restaurant-row td {
+  cursor: pointer;
+}
+
+.restaurant-row.highlight {
+  background-color: var(--accent-soft);
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.restaurant-row:focus {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+
+.restaurant-row .fav-btn {
+  cursor: pointer;
+}
+
+dialog {
+  width: min(520px, calc(100% - 2rem));
+  border: none;
+  border-radius: var(--radius);
+  padding: 0;
+  box-shadow: 0 12px 40px rgba(43, 51, 38, 0.25);
+}
+
+dialog::backdrop {
+  background: rgba(43, 51, 38, 0.55);
+}
+
+.modal-content {
+  position: relative;
+  padding: 2rem;
+}
+
+.modal-content h2 {
+  margin-top: 0;
+  padding-right: 2rem;
+}
+
+.modal-close {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  width: 2rem;
+  height: 2rem;
+  border: none;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--primary);
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
 /* action button */
 .btn {
   background-color: var(--accent);

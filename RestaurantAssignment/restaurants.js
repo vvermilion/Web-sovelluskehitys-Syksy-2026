@@ -32,7 +32,7 @@ async function getDailyMenu(id) {
   }
 }
 // modal window components
-const modalWindow = document.querySelector("dialog");
+const modalWindow = document.querySelector("#restaurant-modal");
 const modalName = document.querySelector("#name");
 const modalAddress = document.querySelector("#address");
 const modalPostalCode = document.querySelector("#postalcode");
@@ -49,8 +49,8 @@ modalButton.addEventListener("click", () => {
 
 // get the table
 function createTable() {
-  const table = document.querySelector("table");
-  table.innerHTML = "";
+  const tableBody = document.querySelector("#restaurant-list");
+  tableBody.innerHTML = "";
   // looping for every restaurant, making a row and two cells and attaching them
   restaurantList.forEach((restaurant) => {
     let newRow = document.createElement("tr");
@@ -58,12 +58,29 @@ function createTable() {
     nameCell.textContent = `${restaurant.name}`;
     let addressCell = document.createElement("td");
     addressCell.textContent = `${restaurant.address}`;
+    let favoriteCell = document.createElement("td");
+    let favoriteButton = document.createElement("button");
+    favoriteButton.type = "button";
+    favoriteButton.className = "fav-btn";
+    favoriteButton.title = "Merkitse suosikiksi";
+    favoriteButton.textContent = "☆";
+    favoriteButton.addEventListener("click", (event) => {
+      event.stopPropagation();
+      favoriteButton.classList.toggle("favorited");
+      const isFavorite = favoriteButton.classList.contains("favorited");
+      favoriteButton.textContent = isFavorite ? "★" : "☆";
+      favoriteButton.setAttribute("aria-pressed", String(isFavorite));
+    });
+    favoriteCell.appendChild(favoriteButton);
     newRow.appendChild(nameCell);
     newRow.appendChild(addressCell);
-    table.appendChild(newRow);
+    newRow.appendChild(favoriteCell);
+    newRow.className = "restaurant-row";
+    newRow.tabIndex = 0;
+    newRow.setAttribute("role", "button");
+    tableBody.appendChild(newRow);
 
-    //highlight for restaurant name
-    nameCell.addEventListener("click", async () => {
+    const openRestaurant = async () => {
       const allRows = document.querySelectorAll("tr");
       allRows.forEach((row) => {
         row.classList.remove("highlight");
@@ -71,29 +88,28 @@ function createTable() {
       newRow.classList.add("highlight");
 
       //add info to modal
-      const menu = getDailyMenu(restaurant._id);
-
-      modalName.textContent = `Name: ${restaurant.name}`;
-      modalAddress.textContent = `Address: ${restaurant.address}`;
-      modalCity.textContent = `City: ${restaurant.city}`;
-      modalCompany.textContent = `Company: ${restaurant.company}`;
-      modalPhonenum.textContent = `Phone number: ${restaurant.phone}`;
-      modalPostalCode.textContent = `Postal code: ${restaurant.postalCode}`;
-      modalDailyMenu.innerHTML = menu;
+      modalName.textContent = `Nimi: ${restaurant.name}`;
+      modalAddress.textContent = `Osoite: ${restaurant.address}`;
+      modalCity.textContent = `Kaupunki: ${restaurant.city}`;
+      modalCompany.textContent = `Yritys: ${restaurant.company}`;
+      modalPhonenum.textContent = `Puhelinnumero: ${restaurant.phone}`;
+      modalPostalCode.textContent = `Postinumero: ${restaurant.postalCode}`;
       modalWindow.showModal();
 
+      const menu = await getDailyMenu(restaurant._id);
       if (menu && menu.courses && menu.courses.length > 0) {
         let menuHtml = "";
         menu.courses.forEach((course) => {
-          menuHtml += `<li><strong>${course.name}</strong>: ${
-            course.price || ""
-          } (${course.diets || ""})</li>`;
+          menuHtml += `<li><strong>${course.name}</strong>${course.price ? `: ${course.price}` : ""}${course.diets ? ` (${course.diets})` : ""}</li>`;
         });
-        modalDailyMenu.innerHTML = menuHtml;
+        modalDailyMenu.innerHTML = `<ul>${menuHtml}</ul>`;
       } else {
-        modalDailyMenu.innerHTML = "<p>No menu available for today.</p>";
+        modalDailyMenu.innerHTML = "<p>Ei menua tälle päivälle.</p>";
       }
-    });
+    };
+
+    newRow.addEventListener("click", openRestaurant);
+    
   });
 }
 
