@@ -8,12 +8,18 @@
   </head>
   <body>
     <header>
-      <h1>Ravintolat</h1>
+      <h1>Opiskelijaravintolat</h1>
       <div class="account-menu">
         <button class="signin-btn" type="button" aria-expanded="false">Kirjaudu sisään</button>
         <div class="signin-dropdown" hidden>
-          <button type="button">Kirjaudu</button>
-          <button id="create-user-btn" type="button">Luo uusi käyttäjä</button>
+          <div id="guest-menu">
+            <button id="login-btn" type="button">Kirjaudu</button>
+            <button id="create-user-btn" type="button">Luo uusi käyttäjä</button>
+          </div>
+          <div id="user-menu" hidden>
+            <button id="settings-btn" type="button">Asetukset</button>
+            <button id="logout-btn" type="button">Kirjaudu ulos</button>
+          </div>
         </div>
       </div>
     </header>
@@ -29,6 +35,7 @@
         </select>
       </div>
       <p id="location-status" class="location-status" aria-live="polite"></p>
+      <p id="account-status" class="location-status" aria-live="polite"></p>
       <table>
         <thead>
           <tr>

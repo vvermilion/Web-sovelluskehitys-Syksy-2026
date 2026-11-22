@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="fi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Asetukset</title>
+    <link rel="stylesheet" href="restaurants.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Asetukset</h1>
+    </header>
+
+    <main class="container create-user-container">
+      <section class="create-user-form">
+        <p>Kirjautuneena käyttäjänä: <strong id="settings-username"></strong></p>
+        <a class="back-link" href="restaurants.html">Takaisin ravintoloihin</a>
+      </section>
+    </main>
+
+    <script>
+      const username = localStorage.getItem("restaurantAppUsername");
+      if (!username) {
+        window.location.href = "login.html";
+      } else {
+        document.querySelector("#settings-username").textContent = username;
+      }
+    </script>
+  </body>
+</html>

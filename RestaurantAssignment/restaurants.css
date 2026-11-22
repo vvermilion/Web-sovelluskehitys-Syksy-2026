@@ -1,22 +1,21 @@
 :root {
-  --card-bg: #FFFFFF;       /* color for cards/tables  */
-  --primary: #4B5842;       /* color for main headers, nav, dark text */
-  --accent: #8FB339;        /* accent color for primary btns & key highlights */
-  --accent-soft: #C7D59F;   /* soft accent */
-  --border-color: #B7CE63;  /* color for soft borders, card accents */
-  --text-dark: #2B3326;     /* high contrast text */
-  --text-muted: #586650;    /* secondary text */
+  --card-bg: rgba(255, 255, 255, 0.95);
+  --primary: #58a441;
+  --accent: #8acd38;
+  --accent-soft: #dbf3d3;
+  --border-color: #90d980;
+  --text-dark: #183728;
+  --text-muted: #476b54;
   --radius: 10px;
 }
 
 body {
   font-family: system-ui, -apple-system, sans-serif;
-  background-color: #B7CE63;
-  /* polka dot pattern*/
-  background-image: radial-gradient(#9eb54c 15%, transparent 16%),
-                    radial-gradient(#9eb54c 15%, transparent 16%);
-  background-size: 40px 40px;
-  background-position: 0 0, 20px 20px;
+  background-color: #8fc956;
+  background-image: url("media/background.jpg");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
   background-attachment: fixed;
   color: var(--text-dark);
   margin: 0;
@@ -56,7 +55,7 @@ header .signin-btn {
   right: 0;
   min-width: 170px;
   background: white;
-  border: 1px solid #b7ce63;
+  border: 1px solid var(--border-color);
   border-radius: 6px;
   box-shadow: 0 4px 10px rgba(43, 51, 38, 0.2);
   padding: 6px;
@@ -86,7 +85,7 @@ header .signin-btn {
   display: grid;
   gap: 12px;
   background: white;
-  border: 1px solid #b7ce63;
+  border: 1px solid var(--border-color);
   border-radius: 8px;
   padding: 20px;
 }
@@ -101,7 +100,7 @@ header .signin-btn {
   box-sizing: border-box;
   width: 100%;
   padding: 10px;
-  border: 1px solid #b7ce63;
+  border: 1px solid var(--border-color);
   border-radius: 6px;
 }
 
@@ -111,7 +110,7 @@ header .signin-btn {
   border: none;
   border-radius: 6px;
   background: var(--accent);
-  color: white;
+  color: var(--text-dark);
   font-weight: 600;
   text-decoration: none;
   cursor: pointer;
@@ -183,7 +182,7 @@ th {
 
 td {
   padding: 1rem;
-  border-bottom: 1px solid #EAEAEA;
+  border-bottom: 1px solid #dcebe0;
   color: var(--text-dark);
 }
 
@@ -192,7 +191,7 @@ tr:last-child td {
 }
 
 tr:hover {
-  background-color: #e5f0ce;
+  background-color: #e8f8ec;
 }
 
 .restaurant-row,
@@ -204,6 +203,21 @@ tr:hover {
   background-color: var(--accent-soft);
   outline: 2px solid var(--accent);
   outline-offset: -2px;
+}
+
+.restaurant-row.favorite-restaurant {
+  background-color: #fff5cc;
+}
+
+.favorite-label {
+  display: inline-block;
+  margin-left: 0.6rem;
+  padding: 0.2rem 0.45rem;
+  border-radius: 999px;
+  background: #f4d45e;
+  color: var(--primary);
+  font-size: 0.78rem;
+  font-weight: 600;
 }
 
 .restaurant-row:focus {
@@ -224,7 +238,7 @@ dialog {
 }
 
 dialog::backdrop {
-  background: rgba(43, 51, 38, 0.55);
+  background: rgba(15, 54, 31, 0.48);
 }
 
 .modal-content {
@@ -271,7 +285,7 @@ dialog::backdrop {
 .menu-btn.active,
 .menu-btn:hover {
   background: var(--accent);
-  color: white;
+  color: var(--text-dark);
 }
 
 #dailymenu h4 {
@@ -281,7 +295,7 @@ dialog::backdrop {
 /* action button */
 .btn {
   background-color: var(--accent);
-  color: white;
+  color: var(--text-dark);
   border: none;
   padding: 0.6rem 1.2rem;
   border-radius: 6px;
@@ -290,7 +304,7 @@ dialog::backdrop {
 }
 
 .btn:hover {
-  background-color: #799a2e;
+  background-color: #52d17f;
 }
 /* favourite button */
 .fav-btn {
@@ -307,7 +321,12 @@ dialog::backdrop {
 }
 
 .fav-btn.favorited {
-  color: #f59e0b;
+  color: #eaa900;
+}
+
+.fav-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
 }
 
 header.navbar {
@@ -332,8 +351,7 @@ header.navbar {
 /* sign in */
 .signin-btn {
   background-color: var(--accent);
-  color: #EAEAEA;
-  background-color:#8FB339;
+  color: var(--text-dark);
   border: none;
   padding: 0.5rem 1.1rem;
   border-radius: 6px;
@@ -345,6 +363,6 @@ header.navbar {
 }
 
 .signin-btn:hover {
-  background-color: #799a2e;
+  background-color: #b0f277;
   transform: translateY(-1px);
 }

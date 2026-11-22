@@ -65,7 +65,55 @@ const searchInput = document.querySelector("#restaurant-search");
 const cityFilter = document.querySelector("#city-filter");
 const companyFilter = document.querySelector("#company-filter");
 const locationStatus = document.querySelector("#location-status");
+const accountStatus = document.querySelector("#account-status");
 let userLocation = null;
+let favoriteRestaurantId = null;
+const currentUserKey = "restaurantAppUsername";
+const tokenStorageKey = "restaurantAppToken";
+
+function getCurrentUser() {
+  return localStorage.getItem(currentUserKey);
+}
+
+function getFavoriteStorageKey(username = getCurrentUser()) {
+  return `restaurantFavorite:${username}`;
+}
+
+function loadFavorite() {
+  const username = getCurrentUser();
+  if (!username) return null;
+
+  try {
+    return localStorage.getItem(getFavoriteStorageKey(username));
+  } catch (error) {
+    console.error("Could not load saved favorite.", error);
+    return null;
+  }
+}
+
+function saveFavorite(restaurantId) {
+  const username = getCurrentUser();
+  if (!username) return;
+
+  try {
+    if (restaurantId) {
+      localStorage.setItem(getFavoriteStorageKey(username), restaurantId);
+    } else {
+      localStorage.removeItem(getFavoriteStorageKey(username));
+    }
+  } catch (error) {
+    console.error("Could not save favorite locally.", error);
+    accountStatus.textContent =
+      "Suosikki tallentui palvelimelle, mutta sen paikallinen tallennus epäonnistui.";
+  }
+}
+
+function updateAccountMenu() {
+  const loggedIn = Boolean(getCurrentUser() && localStorage.getItem(tokenStorageKey));
+  document.querySelector("#guest-menu").hidden = loggedIn;
+  document.querySelector("#user-menu").hidden = !loggedIn;
+  signinButton.textContent = loggedIn ? getCurrentUser() : "Kirjaudu sisään";
+}
 
 //close button
 modalButton.addEventListener("click", () => {
@@ -180,14 +228,83 @@ function createTable(restaurants = restaurantList) {
     let favoriteButton = document.createElement("button");
     favoriteButton.type = "button";
     favoriteButton.className = "fav-btn";
-    favoriteButton.title = "Merkitse suosikiksi";
-    favoriteButton.textContent = "☆";
-    favoriteButton.addEventListener("click", (event) => {
+    const isFavorite = favoriteRestaurantId === restaurant._id;
+    const loggedIn = Boolean(
+      getCurrentUser() && localStorage.getItem(tokenStorageKey)
+    );
+    favoriteButton.disabled = !loggedIn;
+    favoriteButton.title = !loggedIn
+      ? "Kirjaudu sisään käyttääksesi suosikkeja"
+      : isFavorite
+        ? "Poista lempiravintoloista"
+        : "Valitse suosikkiravintolaksi";
+    favoriteButton.textContent = isFavorite ? "★" : "☆";
+    favoriteButton.classList.toggle("favorited", isFavorite);
+    favoriteButton.setAttribute("aria-pressed", String(isFavorite));
+    favoriteButton.setAttribute(
+      "aria-label",
+      isFavorite ? "Poista lempiravintoloista" : "Valitse lempiravintolaksi"
+    );
+    if (isFavorite) {
+      const favoriteLabel = document.createElement("span");
+      favoriteLabel.className = "favorite-label";
+      favoriteLabel.textContent = "Lempiravintolasi";
+      nameCell.appendChild(favoriteLabel);
+      newRow.classList.add("favorite-restaurant");
+    }
+    favoriteButton.addEventListener("click", async (event) => {
       event.stopPropagation();
-      favoriteButton.classList.toggle("favorited");
-      const isFavorite = favoriteButton.classList.contains("favorited");
-      favoriteButton.textContent = isFavorite ? "★" : "☆";
-      favoriteButton.setAttribute("aria-pressed", String(isFavorite));
+      const token = localStorage.getItem(tokenStorageKey);
+      if (!getCurrentUser() || !token) return;
+      const newFavoriteId = isFavorite ? null : restaurant._id;
+      const update = newFavoriteId
+        ? { favouriteRestaurant: newFavoriteId }
+        : {};
+
+      document.querySelectorAll(".fav-btn").forEach((button) => {
+        button.disabled = true;
+      });
+      accountStatus.textContent = newFavoriteId
+        ? "Tallennetaan suosikkia..."
+        : "Poistetaan lempiravintolaa...";
+      try {
+        const response = await fetch(
+          "https://media2.edu.metropolia.fi/restaurant/api/v1/users",
+          {
+            method: "PUT",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${token}`,
+            },
+            body: JSON.stringify(update),
+          }
+        );
+
+        if (!response.ok) {
+          const errorBody = await response.text();
+          let message = `Virhe: ${response.status}`;
+          try {
+            const errorData = JSON.parse(errorBody);
+            message = errorData.message || errorData.error || message;
+          } catch {
+            if (errorBody) message = errorBody;
+          }
+          throw new Error(message);
+        }
+
+        favoriteRestaurantId = newFavoriteId;
+        saveFavorite(newFavoriteId);
+        if (!accountStatus.textContent.startsWith("Suosikki tallentui")) {
+          accountStatus.textContent = newFavoriteId
+            ? `${restaurant.name} on nyt lempiravintolasi.`
+            : "Lempiravintola poistettiin.";
+        }
+        filterRestaurants();
+      } catch (error) {
+        accountStatus.textContent =
+          error.message || "Suosikkiravintolan tallennus epäonnistui.";
+        filterRestaurants();
+      }
     });
     favoriteCell.appendChild(favoriteButton);
     newRow.appendChild(nameCell);
@@ -271,11 +388,21 @@ function filterRestaurants() {
     return matchesSearch && matchesCity && matchesCompany;
   });
 //näytetään ravintolat käyttäjän sijainnin perusteella
-  if (userLocation) {
-    filteredRestaurants.sort((a, b) =>
-      calculateDistance(userLocation, a) - calculateDistance(userLocation, b)
-    );
-  }
+  filteredRestaurants.sort((a, b) => {
+    const aIsFavorite = a._id === favoriteRestaurantId;
+    const bIsFavorite = b._id === favoriteRestaurantId;
+    if (aIsFavorite !== bIsFavorite) return aIsFavorite ? -1 : 1;
+
+    if (userLocation) {
+      const distanceDifference =
+        calculateDistance(userLocation, a) -
+        calculateDistance(userLocation, b);
+      if (!Number.isNaN(distanceDifference) && distanceDifference !== 0) {
+        return distanceDifference;
+      }
+    }
+    return a.name.localeCompare(b.name, "fi");
+  });
 
   createTable(filteredRestaurants);
 }
@@ -327,6 +454,12 @@ companyFilter.addEventListener("change", filterRestaurants);
 const signinButton = document.querySelector(".signin-btn");
 const signinDropdown = document.querySelector(".signin-dropdown");
 const createUserButton = document.querySelector("#create-user-btn");
+const loginButton = document.querySelector("#login-btn");
+const settingsButton = document.querySelector("#settings-btn");
+const logoutButton = document.querySelector("#logout-btn");
+
+favoriteRestaurantId = loadFavorite();
+updateAccountMenu();
 
 signinButton.addEventListener("click", (event) => {
   event.stopPropagation();
@@ -339,6 +472,23 @@ createUserButton.addEventListener("click", () => {
   window.location.href = "create-user.html";
 });
 
+loginButton.addEventListener("click", () => {
+  window.location.href = "login.html";
+});
+
+settingsButton.addEventListener("click", () => {
+  window.location.href = "settings.html";
+});
+
+logoutButton.addEventListener("click", () => {
+  localStorage.removeItem(currentUserKey);
+  localStorage.removeItem(tokenStorageKey);
+  favoriteRestaurantId = null;
+  accountStatus.textContent = "Olet kirjautunut ulos.";
+  updateAccountMenu();
+  filterRestaurants();
+});
+
 document.addEventListener("click", (event) => {
   if (!event.target.closest(".account-menu")) {
     signinDropdown.hidden = true;
@@ -349,6 +499,8 @@ document.addEventListener("click", (event) => {
 function initializeRestaurants() {
   console.log(`Number of restaurants loaded: `, restaurantList.length);
   restaurantList.sort((a, b) => a.name.localeCompare(b.name));
+  favoriteRestaurantId = loadFavorite();
+  updateAccountMenu();
   populateFilters();
   filterRestaurants();
   requestUserLocation();
