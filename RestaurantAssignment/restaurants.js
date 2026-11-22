@@ -64,6 +64,8 @@ let selectedRestaurant = null;
 const searchInput = document.querySelector("#restaurant-search");
 const cityFilter = document.querySelector("#city-filter");
 const companyFilter = document.querySelector("#company-filter");
+const locationStatus = document.querySelector("#location-status");
+let userLocation = null;
 
 //close button
 modalButton.addEventListener("click", () => {
@@ -268,8 +270,57 @@ function filterRestaurants() {
     const matchesCompany = !selectedCompany || restaurant.company === selectedCompany;
     return matchesSearch && matchesCity && matchesCompany;
   });
+//näytetään ravintolat käyttäjän sijainnin perusteella
+  if (userLocation) {
+    filteredRestaurants.sort((a, b) =>
+      calculateDistance(userLocation, a) - calculateDistance(userLocation, b)
+    );
+  }
 
   createTable(filteredRestaurants);
+}
+
+function calculateDistance(userCoordinates, restaurant) {
+  const coordinates = restaurant.location?.coordinates;
+  if (!coordinates || coordinates.length < 2) return Infinity;
+
+  const longitude = coordinates[0];
+  const latitude = coordinates[1];
+  const earthRadiusKm = 6371;
+  const toRadians = (degrees) => degrees * (Math.PI / 180);
+  const latitudeDifference = toRadians(latitude - userCoordinates.latitude);
+  const longitudeDifference = toRadians(longitude - userCoordinates.longitude);
+
+  const a =
+    Math.sin(latitudeDifference / 2) ** 2 +
+    Math.cos(toRadians(userCoordinates.latitude)) *
+      Math.cos(toRadians(latitude)) *
+      Math.sin(longitudeDifference / 2) ** 2;
+
+  return earthRadiusKm * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+function requestUserLocation() {
+  if (!navigator.geolocation) {
+    locationStatus.textContent = "Sijaintia ei tueta tässä selaimessa.";
+    return;
+  }
+
+  locationStatus.textContent = "Haetaan sijaintiasi...";
+  navigator.geolocation.getCurrentPosition(
+    (position) => {
+      userLocation = {
+        latitude: position.coords.latitude,
+        longitude: position.coords.longitude
+      };
+      locationStatus.textContent = "Ravintolat järjestetty lähimmästä alkaen.";
+      filterRestaurants();
+    },
+    () => {
+      locationStatus.textContent = "Sijaintia ei voitu hakea. Käytetään aakkosjärjestystä.";
+    },
+    { enableHighAccuracy: true, timeout: 10000, maximumAge: 300000 }
+  );
 }
 
 searchInput.addEventListener("input", filterRestaurants);
@@ -281,5 +332,6 @@ function initializeRestaurants() {
   restaurantList.sort((a, b) => a.name.localeCompare(b.name));
   populateFilters();
   filterRestaurants();
+  requestUserLocation();
 }
 getRestaurants();

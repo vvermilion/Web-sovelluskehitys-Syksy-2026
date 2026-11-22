@@ -58,6 +58,12 @@ header {
   min-width: 180px;
 }
 
+.location-status {
+  margin: -0.75rem 0 1rem;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
 .no-results {
   text-align: center;
   color: var(--text-muted);
