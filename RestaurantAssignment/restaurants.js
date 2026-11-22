@@ -31,6 +31,22 @@ async function getDailyMenu(id) {
     return null;
   }
 }
+
+async function getWeeklyMenu(id) {
+  try {
+    const response = await fetch(
+      `${baseURL}/api/v1/restaurants/weekly/${id}/fi`
+    );
+    if (!response.ok) {
+      throw new Error(`Error: ${response.status}`);
+    }
+    const weeklyMenuData = await response.json();
+    return weeklyMenuData;
+  } catch (error) {
+    console.error("Failed to fetch.", error.message);
+    return null;
+  }
+}
 // modal window components
 const modalWindow = document.querySelector("#restaurant-modal");
 const modalName = document.querySelector("#name");
@@ -41,11 +57,96 @@ const modalPhonenum = document.querySelector("#phonenum");
 const modalCompany = document.querySelector("#company");
 const modalDailyMenu = document.querySelector("#dailymenu");
 const modalButton = document.querySelector("#closebtn");
+const dailyMenuButton = document.querySelector("#daily-menu-btn");
+const weeklyMenuButton = document.querySelector("#weekly-menu-btn");
+
+let selectedRestaurant = null;
 
 //close button
 modalButton.addEventListener("click", () => {
   modalWindow.close();
 });
+
+modalWindow.addEventListener("cancel", (event) => {
+  event.preventDefault();
+});
+
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
+function renderCourses(courses) {
+  if (!courses || courses.length === 0) {
+    return "<p>Menua ei ole saatavilla.</p>";
+  }
+
+  const menuHtml = courses.map((course) => {
+    const name = escapeHtml(course.name);
+    const price = escapeHtml(course.price);
+    const diets = escapeHtml(course.diets);
+    return `<li><strong>${name}</strong>${price ? `: ${price}` : ""}${diets ? ` (${diets})` : ""}</li>`;
+  }).join("");
+
+  return `<ul>${menuHtml}</ul>`;
+}
+
+function setActiveMenu(button) {
+  [dailyMenuButton, weeklyMenuButton].forEach((menuButton) => {
+    const isActive = menuButton === button;
+    menuButton.classList.toggle("active", isActive);
+    menuButton.setAttribute("aria-selected", String(isActive));
+  });
+}
+
+async function showDailyMenu() {
+  if (!selectedRestaurant) return;
+  setActiveMenu(dailyMenuButton);
+  modalDailyMenu.innerHTML = "<p>Ladataan päivän menu...</p>";
+  const menu = await getDailyMenu(selectedRestaurant._id);
+  modalDailyMenu.innerHTML = menu
+    ? renderCourses(menu.courses)
+    : "<p>Menua ei ole saatavilla.</p>";
+}
+
+async function showWeeklyMenu() {
+  if (!selectedRestaurant) return;
+  setActiveMenu(weeklyMenuButton);
+  modalDailyMenu.innerHTML = "<p>Ladataan viikon menu...</p>";
+  const menu = await getWeeklyMenu(selectedRestaurant._id);
+
+  if (!menu) {
+    modalDailyMenu.innerHTML = "<p>Menua ei ole saatavilla.</p>";
+    return;
+  }
+
+  const days = Array.isArray(menu)
+    ? menu
+    : Array.isArray(menu.days)
+      ? menu.days
+      : menu.courses
+        ? [{ courses: menu.courses }]
+        : Object.entries(menu).map(([date, courses]) => ({
+            date,
+            courses: Array.isArray(courses) ? courses : courses?.courses,
+          }));
+
+  if (days.length === 0) {
+    modalDailyMenu.innerHTML = "<p>Menua ei ole saatavilla.</p>";
+    return;
+  }
+
+  modalDailyMenu.innerHTML = days.map((day) => {
+    const date = escapeHtml(day.date || day.day || "");
+    return `${date ? `<h4>${date}</h4>` : ""}${renderCourses(day.courses)}`;
+  }).join("");
+}
+
+dailyMenuButton.addEventListener("click", showDailyMenu);
+weeklyMenuButton.addEventListener("click", showWeeklyMenu);
 
 // get the table
 function createTable() {
@@ -88,28 +189,19 @@ function createTable() {
       newRow.classList.add("highlight");
 
       //add info to modal
-      modalName.textContent = `Nimi: ${restaurant.name}`;
+      selectedRestaurant = restaurant;
+      modalName.textContent = `${restaurant.name}`;
       modalAddress.textContent = `Osoite: ${restaurant.address}`;
       modalCity.textContent = `Kaupunki: ${restaurant.city}`;
       modalCompany.textContent = `Yritys: ${restaurant.company}`;
       modalPhonenum.textContent = `Puhelinnumero: ${restaurant.phone}`;
       modalPostalCode.textContent = `Postinumero: ${restaurant.postalCode}`;
       modalWindow.showModal();
-
-      const menu = await getDailyMenu(restaurant._id);
-      if (menu && menu.courses && menu.courses.length > 0) {
-        let menuHtml = "";
-        menu.courses.forEach((course) => {
-          menuHtml += `<li><strong>${course.name}</strong>${course.price ? `: ${course.price}` : ""}${course.diets ? ` (${course.diets})` : ""}</li>`;
-        });
-        modalDailyMenu.innerHTML = `<ul>${menuHtml}</ul>`;
-      } else {
-        modalDailyMenu.innerHTML = "<p>Ei menua tälle päivälle.</p>";
-      }
+      await showDailyMenu();
     };
 
     newRow.addEventListener("click", openRestaurant);
-    
+
   });
 }
 

@@ -41,7 +41,10 @@
           <p id="city"></p>
           <p id="phonenum"></p>
           <p id="company"></p>
-          <h3>Päivän menu</h3>
+          <div class="menu-buttons" role="tablist" aria-label="Ravintolan menu">
+            <button id="daily-menu-btn" class="menu-btn active" type="button" role="tab" aria-selected="true">Päivän menu</button>
+            <button id="weekly-menu-btn" class="menu-btn" type="button" role="tab" aria-selected="false">Viikon menu</button>
+          </div>
           <div id="dailymenu"></div>
         </div>
       </dialog>

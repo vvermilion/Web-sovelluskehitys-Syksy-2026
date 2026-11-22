@@ -142,6 +142,32 @@ dialog::backdrop {
   cursor: pointer;
 }
 
+.menu-buttons {
+  display: flex;
+  gap: 0.5rem;
+  margin: 1.25rem 0 1rem;
+}
+
+.menu-btn {
+  padding: 0.6rem 1rem;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  background: white;
+  color: var(--primary);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.menu-btn.active,
+.menu-btn:hover {
+  background: var(--accent);
+  color: white;
+}
+
+#dailymenu h4 {
+  margin-bottom: 0.35rem;
+}
+
 /* action button */
 .btn {
   background-color: var(--accent);
