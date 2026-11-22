@@ -63,6 +63,7 @@ const weeklyMenuButton = document.querySelector("#weekly-menu-btn");
 let selectedRestaurant = null;
 const searchInput = document.querySelector("#restaurant-search");
 const cityFilter = document.querySelector("#city-filter");
+const companyFilter = document.querySelector("#company-filter");
 
 //close button
 modalButton.addEventListener("click", () => {
@@ -225,10 +226,16 @@ function createTable(restaurants = restaurantList) {
   });
 }
 //ravintoloiden filtteröinti
-function populateCityFilter() {
+function populateFilters() {
   const cities = [...new Set(
     restaurantList
       .map((restaurant) => restaurant.city)
+      .filter(Boolean)
+  )].sort((a, b) => a.localeCompare(b, "fi"));
+
+  const companies = [...new Set(
+    restaurantList
+      .map((restaurant) => restaurant.company)
       .filter(Boolean)
   )].sort((a, b) => a.localeCompare(b, "fi"));
 
@@ -239,20 +246,27 @@ function populateCityFilter() {
     option.textContent = city;
     cityFilter.appendChild(option);
   });
+
+  companyFilter.innerHTML = '<option value="">Kaikki yritykset</option>';
+  companies.forEach((company) => {
+    const option = document.createElement("option");
+    option.value = company;
+    option.textContent = company;
+    companyFilter.appendChild(option);
+  });
 }
 
 function filterRestaurants() {
   const searchTerm = searchInput.value.trim().toLocaleLowerCase("fi");
   const selectedCity = cityFilter.value;
+  const selectedCompany = companyFilter.value;
 
   const filteredRestaurants = restaurantList.filter((restaurant) => {
-    const searchableText = [
-      restaurant.name,
-    ].join(" ").toLocaleLowerCase("fi");
-
-    const matchesSearch = !searchTerm || searchableText.includes(searchTerm);
-    const matchesCity = !selectedCity;
-    return matchesSearch && matchesCity;
+    const restaurantName = (restaurant.name || "").toLocaleLowerCase("fi");
+    const matchesSearch = !searchTerm || restaurantName.includes(searchTerm);
+    const matchesCity = !selectedCity || restaurant.city === selectedCity;
+    const matchesCompany = !selectedCompany || restaurant.company === selectedCompany;
+    return matchesSearch && matchesCity && matchesCompany;
   });
 
   createTable(filteredRestaurants);
@@ -260,11 +274,12 @@ function filterRestaurants() {
 
 searchInput.addEventListener("input", filterRestaurants);
 cityFilter.addEventListener("change", filterRestaurants);
+companyFilter.addEventListener("change", filterRestaurants);
 
 function initializeRestaurants() {
   console.log(`Number of restaurants loaded: `, restaurantList.length);
   restaurantList.sort((a, b) => a.name.localeCompare(b.name));
-  populateCityFilter();
+  populateFilters();
   filterRestaurants();
 }
 getRestaurants();
